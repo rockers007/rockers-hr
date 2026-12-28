@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, ILike } from 'typeorm';
+import { IsNull, Repository, ILike } from 'typeorm';
 import { User } from './entities/user.entity';
 import { LeaveBalance } from '../leave/entities/leave-balance.entity';
 import { MasterLeaveType } from '../master/entities/master-leave-type.entity';
@@ -90,7 +90,7 @@ export class UsersService {
 
   async findById(id: string): Promise<User> {
     const user = await this.userRepo.findOne({
-      where: { id },
+      where: { id, deleted_at: IsNull() },
       relations: [
         'gender',
         'roleType',
@@ -291,7 +291,11 @@ export class UsersService {
 
   async getPendingRegistrations() {
     return this.userRepo.find({
-      where: { is_active: false, registration_method: 'self' },
+      where: {
+        is_active: false,
+        registration_method: 'self',
+        deleted_at: IsNull(),
+      },
       relations: ['gender', 'roleType', 'qualification', 'department'],
       order: { created_at: 'DESC' },
     });
@@ -368,7 +372,8 @@ export class UsersService {
       .leftJoinAndSelect('u.department', 'd')
       .leftJoinAndSelect('u.roleType', 'rt')
       .leftJoinAndSelect('u.manager', 'm')
-      .leftJoinAndSelect('u.designationMaster', 'desig');
+      .leftJoinAndSelect('u.designationMaster', 'desig')
+      .where('u.deleted_at IS NULL');
 
     if (query.department_id) {
       qb.andWhere('u.department_id = :departmentId', { departmentId: query.department_id });

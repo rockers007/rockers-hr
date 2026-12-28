@@ -26,6 +26,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Throttle } from '@nestjs/throttler';
 import { AuditLog } from '../audit/audit.decorator';
+import { primaryFrontendUrl } from '../common/frontend-url';
 
 @Controller('auth')
 export class AuthController {
@@ -102,7 +103,9 @@ export class AuthController {
       refreshToken: profile.refreshToken,
     });
 
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const frontendUrl = primaryFrontendUrl(
+      this.configService.get<string>('FRONTEND_URL'),
+    );
 
     // Redirect to frontend with token + status in query params
     const redirectUrl = new URL('/auth/callback', frontendUrl);

@@ -48,7 +48,7 @@ export class AttendanceService {
     // Employee code → user. A code shared by two employees matches neither.
     const users = await this.userRepo.find({
       select: { id: true, emp_number: true },
-      where: { emp_number: Not(IsNull()) },
+      where: { emp_number: Not(IsNull()), deleted_at: IsNull() },
     });
     const byCode = new Map<string, string | null>();
     for (const u of users) {
@@ -135,7 +135,7 @@ export class AttendanceService {
     }
     const user = await this.userRepo.findOne({
       select: { id: true, name: true, emp_number: true },
-      where: { id: userId },
+      where: { id: userId, deleted_at: IsNull() },
     });
     if (!user) throw new NotFoundException('Employee not found');
 

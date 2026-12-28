@@ -4,6 +4,7 @@ import { Repository, FindOptionsWhere } from 'typeorm';
 import { Notification } from './entities/notification.entity';
 import { MasterNotificationTemplate } from '../master/entities/master-notification-template.entity';
 import * as nodemailer from 'nodemailer';
+import { OutgoingMail, sendViaBrevo } from './brevo';
 
 export interface DispatchRecipient {
   userId: string;
@@ -26,6 +27,9 @@ export class NotificationsService {
   }
 
   private initSmtp(): void {
+    // With an HTTP API key, SMTP is not used at all.
+    if (process.env.BREVO_API_KEY) return;
+
     const host = process.env.SMTP_HOST;
     const port = process.env.SMTP_PORT;
     const user = process.env.SMTP_USER;
@@ -111,8 +115,9 @@ export class NotificationsService {
       contentType?: string;
     }>,
   ): Promise<void> {
-    if (!this.transporter) {
-      this.logger.warn('SMTP not configured — skipping email');
+    const brevoKey = process.env.BREVO_API_KEY;
+    if (!brevoKey && !this.transporter) {
+      this.logger.warn('Email not configured — skipping email');
       return;
     }
 
@@ -121,13 +126,15 @@ export class NotificationsService {
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        await this.transporter.sendMail({
+        const mail: OutgoingMail = {
           from,
           to,
           subject,
           html: body,
           attachments,
-        });
+        };
+        if (brevoKey) await sendViaBrevo(brevoKey, mail);
+        else await this.transporter!.sendMail(mail);
         return;
       } catch (error) {
         this.logger.error(

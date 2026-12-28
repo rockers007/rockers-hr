@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChatMessage } from './entities/chat-message.entity';
+import { primaryFrontendUrl } from '../common/frontend-url';
 
 interface LlmStructuredResponse {
   message: string;
@@ -91,7 +92,7 @@ export class ChatService {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:3000',
+          'HTTP-Referer': primaryFrontendUrl(process.env.FRONTEND_URL),
           'X-Title': 'Rockers HR',
         },
         body: JSON.stringify({
