@@ -252,6 +252,12 @@ export default function EmployeesPage() {
                           )}
                       </td>
                       <td className="px-6 py-4 text-right space-x-2">
+                        <Link
+                          href={`/admin/employees/${emp.id}/attendance`}
+                          className="text-sm font-medium text-accent hover:underline whitespace-nowrap"
+                        >
+                          Attendance Report
+                        </Link>
                         {emp.locked_until &&
                           new Date(emp.locked_until).getTime() > Date.now() && (
                             <Button

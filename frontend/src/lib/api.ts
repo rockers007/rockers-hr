@@ -80,9 +80,11 @@ async function request<T>(
 ): Promise<T> {
   const url = `${API_BASE}${path}`;
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
+  // For uploads the browser must set the multipart Content-Type itself.
+  const headers: Record<string, string> =
+    options.body instanceof FormData
+      ? {}
+      : { 'Content-Type': 'application/json' };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
@@ -165,6 +167,9 @@ export const api = {
     request<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
 
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+
+  upload: <T>(path: string, form: FormData) =>
+    request<T>(path, { method: 'POST', body: form }),
 };
 
 export { ApiError };
