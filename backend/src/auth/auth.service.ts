@@ -57,6 +57,10 @@ export class AuthService {
       relations: ['roleType'],
     });
 
+    if (existingUser?.deleted_at) {
+      throw new UnauthorizedException('This account has been removed');
+    }
+
     if (existingUser) {
       // Always update Google OAuth tokens when user logs in
       if (profile.accessToken || profile.refreshToken) {

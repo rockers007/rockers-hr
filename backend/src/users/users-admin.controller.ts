@@ -24,6 +24,9 @@ import { AdminPermissions } from '../auth/decorators/admin-permissions.decorator
 import { PayrollRun } from '../payroll/entities/payroll-run.entity';
 import { InviteAuthService } from '../auth/invite-auth.service';
 import { InviteUserDto } from '../auth/auth.dto';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { UserDeletionService } from './user-deletion.service';
+import { DeleteUserDto } from './dto/delete-user.dto';
 
 @Controller('admin')
 @UseGuards(AdminJwtGuard, PermissionsGuard)
@@ -31,6 +34,7 @@ export class UsersAdminController {
   constructor(
     private readonly usersService: UsersService,
     private readonly inviteAuth: InviteAuthService,
+    private readonly userDeletion: UserDeletionService,
     @InjectRepository(PayrollRun)
     private readonly payrollRunRepo: Repository<PayrollRun>,
   ) {}
@@ -93,6 +97,28 @@ export class UsersAdminController {
   async unlockAccount(@Param('id', ParseUUIDPipe) id: string) {
     const result = await this.inviteAuth.unlockAccount(id);
     return { data: result };
+  }
+
+  /**
+   * POST /api/v1/admin/users/:id/delete
+   * Soft-deletes an employee. The admin confirms with their own password;
+   * the tight throttle limits password guessing.
+   */
+  @Post('users/:id/delete')
+  @AdminPermissions('employees.edit_profile')
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  @AuditLog({ action: 'delete_user', entityType: 'user', method: 'POST' })
+  async deleteUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DeleteUserDto,
+    @CurrentUser('sub') adminUserId: string,
+  ) {
+    const data = await this.userDeletion.deleteEmployee(
+      id,
+      adminUserId,
+      dto.password,
+    );
+    return { data };
   }
 
   /**

@@ -210,6 +210,11 @@ export class User {
   @JoinColumn({ name: 'designation_id' })
   designationMaster: MasterDesignation | null;
 
+  // Soft delete. Deliberately not @DeleteDateColumn: history (leave, payroll)
+  // must still be able to load the employee through relations.
+  @Column({ type: 'timestamptz', nullable: true })
+  deleted_at: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
 

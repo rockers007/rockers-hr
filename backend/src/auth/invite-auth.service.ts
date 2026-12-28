@@ -20,6 +20,7 @@ import { User } from '../users/entities/user.entity';
 import { MasterRoleType } from '../master/entities/master-role-type.entity';
 import { NotificationsService } from '../notifications/notifications.service';
 import { JwtPayload } from './auth.dto';
+import { primaryFrontendUrl } from '../common/frontend-url';
 
 const BCRYPT_COST = 10;
 const INVITE_TTL_DAYS = 7;
@@ -118,7 +119,9 @@ export class InviteAuthService {
     if (existing) {
       throw new ConflictException({
         code: 'EMAIL_TAKEN',
-        message: 'An employee with this email already exists.',
+        message: existing.deleted_at
+          ? 'This email belongs to a deleted employee and cannot be reused.'
+          : 'An employee with this email already exists.',
       });
     }
 
@@ -195,7 +198,7 @@ export class InviteAuthService {
     userId: string,
   ): Promise<{ sent_at: Date; expires_at: Date }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
+    if (!user || user.deleted_at) {
       throw new NotFoundException({
         code: 'USER_NOT_FOUND',
         message: 'User not found.',
@@ -421,7 +424,7 @@ export class InviteAuthService {
     userId: string,
   ): Promise<{ sent_at: Date; email: string }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
+    if (!user || user.deleted_at) {
       throw new NotFoundException({
         code: 'USER_NOT_FOUND',
         message: 'User not found.',
@@ -440,9 +443,8 @@ export class InviteAuthService {
     user.tokens_valid_from = sessionCutoff();
     await this.userRepo.save(user);
 
-    const frontendUrl = this.config.get<string>(
-      'FRONTEND_URL',
-      'http://localhost:3000',
+    const frontendUrl = primaryFrontendUrl(
+      this.config.get<string>('FRONTEND_URL'),
     );
     const loginUrl = `${frontendUrl}/login?email=${encodeURIComponent(
       user.gmail,
@@ -475,7 +477,7 @@ export class InviteAuthService {
   // ----------------------------------------------------------------------
   async unlockAccount(userId: string): Promise<{ unlocked_at: Date }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
+    if (!user || user.deleted_at) {
       throw new NotFoundException({
         code: 'USER_NOT_FOUND',
         message: 'User not found.',
@@ -728,9 +730,8 @@ export class InviteAuthService {
     inviteToken: string;
     expiresInDays: number;
   }): Promise<void> {
-    const frontendUrl = this.config.get<string>(
-      'FRONTEND_URL',
-      'http://localhost:3000',
+    const frontendUrl = primaryFrontendUrl(
+      this.config.get<string>('FRONTEND_URL'),
     );
     const loginUrl = `${frontendUrl}/login?invite=${params.inviteToken}`;
 

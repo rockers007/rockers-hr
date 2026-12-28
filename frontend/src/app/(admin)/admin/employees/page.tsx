@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { useMasterData } from '@/lib/master-data';
+import { DeleteEmployeeDialog } from './delete-employee-dialog';
 import { getInitials, formatDate, formatDateTime } from '@/lib/utils';
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import type { MasterRecord } from '@/lib/types';
@@ -51,6 +52,7 @@ export default function EmployeesPage() {
   const [resetBusyId, setResetBusyId] = useState<string | null>(null);
   const [unlockBusyId, setUnlockBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<EmployeeRow | null>(null);
 
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
@@ -358,6 +360,19 @@ export default function EmployeesPage() {
                             Reset Password
                           </Button>
                         )}
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="!text-red-700"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setToast('');
+                            setDeleteTarget(emp);
+                          }}
+                        >
+                          Delete
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -419,6 +434,18 @@ export default function EmployeesPage() {
             </div>
           )}
         </>
+      )}
+
+      {deleteTarget && (
+        <DeleteEmployeeDialog
+          employee={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={() => {
+            setToast(`${deleteTarget.name} was deleted.`);
+            setDeleteTarget(null);
+            fetchEmployees();
+          }}
+        />
       )}
 
       {showInvite && (

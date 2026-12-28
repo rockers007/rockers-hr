@@ -7,6 +7,8 @@ import {
   AdminProfileExtrasController,
 } from './profile-extras.controller';
 import { UsersService } from './users.service';
+import { UserDeletionService } from './user-deletion.service';
+import { AdminUser } from './entities/admin-user.entity';
 import { ProfileExtrasService } from './profile-extras.service';
 import { User } from './entities/user.entity';
 import { UserFamilyMember } from './entities/user-family-member.entity';
@@ -22,6 +24,7 @@ import { AuthModule } from '../auth/auth.module';
   imports: [
     TypeOrmModule.forFeature([
       User,
+      AdminUser,
       UserFamilyMember,
       UserDocument,
       LeaveBalance,
@@ -39,7 +42,7 @@ import { AuthModule } from '../auth/auth.module';
     MyProfileExtrasController,
     AdminProfileExtrasController,
   ],
-  providers: [UsersService, ProfileExtrasService],
+  providers: [UsersService, ProfileExtrasService, UserDeletionService],
   exports: [UsersService, ProfileExtrasService],
 })
 export class UsersModule {}
