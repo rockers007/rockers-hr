@@ -20,6 +20,7 @@ import { UsersModule } from './users/users.module';
 import { LeaveModule } from './leave/leave.module';
 import { OvertimeModule } from './overtime/overtime.module';
 import { PayrollModule } from './payroll/payroll.module';
+import { AttendanceModule } from './attendance/attendance.module';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { PayrollModule } from './payroll/payroll.module';
     CalendarModule,
     BackupModule,
     ReportsModule,
+    AttendanceModule,
   ],
   controllers: [AppController],
   providers: [
