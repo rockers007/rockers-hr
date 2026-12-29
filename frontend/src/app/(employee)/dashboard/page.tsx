@@ -84,7 +84,7 @@ export default function DashboardPage() {
           <div>
             <p className="text-sm font-semibold text-[#92400e]">You are currently in the probation period</p>
             <p className="text-xs text-[#a16207] mt-0.5">
-              Only Leave Without Pay (LWP) is available during probation.
+              Only some leave types are available during probation. The rest are added when it ends.
               {user.confirmation_date
                 ? ` Probation ends on ${formatDate(user.confirmation_date)}.`
                 : ''}
