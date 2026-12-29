@@ -9,6 +9,10 @@ import { MasterSlaConfig } from '../master/entities/master-sla-config.entity';
 import { MasterPublicHoliday } from '../master/entities/master-public-holiday.entity';
 import { MasterLeaveType } from '../master/entities/master-leave-type.entity';
 import { User } from '../users/entities/user.entity';
+import {
+  assignAllLeaveBalances,
+  assignerRepos,
+} from '../leave/leave-balance.assigner';
 import { NotificationsService } from './notifications.service';
 
 @Injectable()
@@ -170,36 +174,22 @@ export class SlaService {
     }
   }
 
-  @Cron('0 0 1 1 *')
-  async resetAnnualBalances(): Promise<void> {
+  /**
+   * Daily: gives employees whose probation has ended the rest of their leave,
+   * picks up new leave types, and creates the new year's balances on 1 January.
+   */
+  @Cron('5 0 * * *')
+  async assignLeaveDaily(): Promise<void> {
     try {
-      const newYear = new Date().getFullYear();
-      const activeUsers = await this.userRepo.find({ where: { is_active: true } });
-      const activeLeaveTypes = await this.leaveTypeRepo.find({ where: { is_active: true } });
-
-      for (const user of activeUsers) {
-        for (const leaveType of activeLeaveTypes) {
-          const existing = await this.balanceRepo.findOne({
-            where: { user_id: user.id, leave_type_id: leaveType.id, year: newYear },
-          });
-
-          if (!existing) {
-            const balance = this.balanceRepo.create({
-              user_id: user.id,
-              leave_type_id: leaveType.id,
-              year: newYear,
-              total_days: leaveType.annual_days,
-              used_days: 0,
-              pending_days: 0,
-            });
-            await this.balanceRepo.save(balance);
-          }
-        }
-      }
-
-      this.logger.log(`Annual balance reset completed for year ${newYear}`);
+      const { created } = await assignAllLeaveBalances(
+        assignerRepos(this.userRepo.manager),
+        new Date().getFullYear(),
+        (userId, error) =>
+          this.logger.error(`Leave assignment failed for ${userId}: ${String(error)}`),
+      );
+      if (created > 0) this.logger.log(`Assigned ${created} leave balance(s)`);
     } catch (error) {
-      this.logger.error('Annual balance reset failed', error);
+      this.logger.error('Daily leave assignment failed', error);
     }
   }
 

@@ -8,6 +8,7 @@ import {
 } from './profile-extras.controller';
 import { UsersService } from './users.service';
 import { UserDeletionService } from './user-deletion.service';
+import { LeaveBalancesService } from './leave-balances.service';
 import { AdminUser } from './entities/admin-user.entity';
 import { ProfileExtrasService } from './profile-extras.service';
 import { User } from './entities/user.entity';
@@ -42,7 +43,7 @@ import { AuthModule } from '../auth/auth.module';
     MyProfileExtrasController,
     AdminProfileExtrasController,
   ],
-  providers: [UsersService, ProfileExtrasService, UserDeletionService],
+  providers: [UsersService, ProfileExtrasService, UserDeletionService, LeaveBalancesService],
   exports: [UsersService, ProfileExtrasService],
 })
 export class UsersModule {}

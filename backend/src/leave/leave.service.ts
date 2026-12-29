@@ -11,6 +11,13 @@ import { Repository, DataSource, In } from 'typeorm';
 import { LeaveRequest } from './entities/leave-request.entity';
 import { LeaveApproval } from './entities/leave-approval.entity';
 import { LeaveBalance } from './entities/leave-balance.entity';
+import {
+  assignAllLeaveBalances,
+  assignerRepos,
+  assignLeaveBalances,
+  isInProbation,
+  probationMonths,
+} from './leave-balance.assigner';
 import { MasterLeaveType } from '../master/entities/master-leave-type.entity';
 import { MasterLeaveDuration } from '../master/entities/master-leave-duration.entity';
 import { MasterPublicHoliday } from '../master/entities/master-public-holiday.entity';
@@ -79,8 +86,7 @@ export class LeaveService {
     const inProbation = await this.isInProbation(user);
     if (!inProbation) return allTypes;
 
-    // During probation: only LWP and Early Leave (hours-based) are allowed
-    return allTypes.filter((t) => t.system_key === 'LWP' || t.unit === 'hours');
+    return allTypes.filter((t) => t.probation_allowed);
   }
 
   // ─── Calculate working days & sandwich detection ───
@@ -106,6 +112,7 @@ export class LeaveService {
     }
 
     const year = startDate.getFullYear();
+    await this.ensureBalances(userId, year);
     const holidays = await this.getHolidayDates(year);
     const dayValue = Number(duration.day_value);
 
@@ -303,15 +310,12 @@ export class LeaveService {
       throw new BadRequestException('Leave can only be applied for today or future dates. Past dates are not allowed.');
     }
 
-    // 1. Probation check — during probation only LWP and Early Leave are allowed
-    const inProbation = await this.isInProbation(user);
-    if (inProbation) {
-      if (leaveType.system_key !== 'LWP' && leaveType.unit !== 'hours') {
-        throw new UnprocessableEntityException({
-          code: 'PROBATION_RESTRICTION',
-          message: 'During probation, you can only apply for Leave Without Pay (LWP) or Early Leave.',
-        });
-      }
+    // 1. Probation check — only types marked "probation allowed" in master data
+    if (!leaveType.probation_allowed && (await this.isInProbation(user))) {
+      throw new UnprocessableEntityException({
+        code: 'PROBATION_RESTRICTION',
+        message: `${leaveType.label} is not available during probation.`,
+      });
     }
 
     // 1b. PL: Minimum 1 year tenure check
@@ -407,6 +411,7 @@ export class LeaveService {
 
     // 2. Working days calculation
     const year = startDate.getFullYear();
+    await this.ensureBalances(userId, year);
     const holidays = await this.getHolidayDates(year);
     const dayValue = Number(duration.day_value);
 
@@ -779,6 +784,8 @@ export class LeaveService {
 
   async getBalances(userId: string, year?: number): Promise<any[]> {
     const targetYear = year ?? new Date().getFullYear();
+
+    await this.ensureBalances(userId, targetYear);
 
     const balances = await this.balanceRepo.find({
       where: { user_id: userId, year: targetYear },
@@ -1497,24 +1504,16 @@ export class LeaveService {
   // ─── Helper: Probation check ───
 
   private async isInProbation(user: User): Promise<boolean> {
-    if (!user.join_date) return false;
+    return isInProbation(user, await probationMonths(this.slaConfigRepo));
+  }
 
-    if (user.confirmation_date) {
-      const today = new Date().toISOString().split('T')[0];
-      return today < user.confirmation_date;
-    }
-
-    // Fall back to SLA config probation duration
-    const config = await this.slaConfigRepo.findOne({
-      where: { config_key: 'probation.duration_months' },
-    });
-    const months = config ? parseInt(config.config_value, 10) : 3;
-
-    const joinDate = new Date(user.join_date);
-    const probationEnd = new Date(joinDate);
-    probationEnd.setMonth(probationEnd.getMonth() + months);
-
-    return new Date() < probationEnd;
+  /**
+   * Adds any balance the employee is due for the current year, so leave is
+   * there even if the daily job didn't run (e.g. the server was asleep).
+   */
+  private async ensureBalances(userId: string, year: number): Promise<void> {
+    if (year !== new Date().getFullYear()) return;
+    await assignLeaveBalances(assignerRepos(this.userRepo.manager), userId, year);
   }
 
   // ─── Helper: Date conflict check ───
@@ -1573,117 +1572,24 @@ export class LeaveService {
   }
 
   /**
-   * Admin-triggered year-end balance reset.
-   * Creates fresh leave balances for the target year with pro-rata accrual logic:
-   *
-   * CL/SL (monthly accrual): Based on confirmation date
-   * PL: Full if tenure >= 12 months, else 0
-   * LWP/Early: Full allocation
+   * Admin-triggered year-end balance reset: creates the balances for the
+   * target year. Existing balances are not overwritten.
    */
   async adminResetBalances(targetYear: number): Promise<{
     year: number;
     employeesProcessed: number;
     balancesCreated: number;
   }> {
-    const activeUsers = await this.userRepo.find({
-      where: { is_active: true },
-    });
-    const leaveTypes = await this.leaveTypeRepo.find({
-      where: { is_active: true },
-    });
-
-    let balancesCreated = 0;
-
-    for (const user of activeUsers) {
-      // Skip users without join date
-      if (!user.join_date) continue;
-
-      const joinDate = new Date(user.join_date);
-      const confirmationDate = user.confirmation_date
-        ? new Date(user.confirmation_date)
-        : null;
-
-      for (const lt of leaveTypes) {
-        // Check if balance already exists
-        const existing = await this.balanceRepo.findOne({
-          where: {
-            user_id: user.id,
-            leave_type_id: lt.id,
-            year: targetYear,
-          },
-        });
-        if (existing) continue; // Don't overwrite existing balances
-
-        let totalDays: number;
-
-        if (lt.accrual_type === 'monthly' && lt.accrual_rate_per_month) {
-          // CL/SL: pro-rata from confirmation date
-          if (!confirmationDate) {
-            totalDays = 0; // No confirmation = still in probation
-          } else {
-            totalDays = this.calculateMonthlyAccrual(
-              confirmationDate,
-              Number(lt.accrual_rate_per_month),
-              targetYear,
-            );
-          }
-        } else if (lt.min_tenure_months > 0) {
-          // PL: check tenure
-          const targetStart = new Date(targetYear, 0, 1); // Jan 1 of target year
-          const monthsWorked =
-            (targetStart.getFullYear() - joinDate.getFullYear()) * 12 +
-            (targetStart.getMonth() - joinDate.getMonth());
-          totalDays = monthsWorked >= lt.min_tenure_months ? lt.annual_days : 0;
-        } else {
-          // LWP, Early Leave, etc.
-          totalDays = lt.annual_days;
-        }
-
-        const balance = this.balanceRepo.create({
-          user_id: user.id,
-          leave_type_id: lt.id,
-          year: targetYear,
-          total_days: totalDays,
-          used_days: 0,
-          pending_days: 0,
-        });
-        await this.balanceRepo.save(balance);
-        balancesCreated++;
-      }
-    }
-
+    const { employees, created } = await assignAllLeaveBalances(
+      assignerRepos(this.userRepo.manager),
+      targetYear,
+      (userId, error) =>
+        this.logger.error(`Balance reset failed for ${userId}: ${String(error)}`),
+    );
     return {
       year: targetYear,
-      employeesProcessed: activeUsers.length,
-      balancesCreated,
+      employeesProcessed: employees,
+      balancesCreated: created,
     };
-  }
-
-  /**
-   * Calculate monthly accrual for CL/SL.
-   * If confirmed before 15th of month → that month counts
-   * If confirmed on/after 15th → starts next month
-   * Result floored to nearest 0.5
-   */
-  private calculateMonthlyAccrual(
-    confirmationDate: Date,
-    ratePerMonth: number,
-    targetYear: number,
-  ): number {
-    const confYear = confirmationDate.getFullYear();
-    const confMonth = confirmationDate.getMonth();
-    const confDay = confirmationDate.getDate();
-
-    if (confYear < targetYear) {
-      return Math.floor(12 * ratePerMonth * 2) / 2;
-    }
-    if (confYear > targetYear) {
-      return 0;
-    }
-
-    const firstAccrualMonth = confDay < 15 ? confMonth : confMonth + 1;
-    const remainingMonths = Math.max(0, 12 - firstAccrualMonth);
-    const raw = remainingMonths * ratePerMonth;
-    return Math.floor(raw * 2) / 2;
   }
 }

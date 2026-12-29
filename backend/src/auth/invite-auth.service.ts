@@ -17,6 +17,10 @@ import { IsNull, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { User } from '../users/entities/user.entity';
+import {
+  assignerRepos,
+  assignLeaveBalances,
+} from '../leave/leave-balance.assigner';
 import { MasterRoleType } from '../master/entities/master-role-type.entity';
 import { NotificationsService } from '../notifications/notifications.service';
 import { JwtPayload } from './auth.dto';
@@ -684,6 +688,18 @@ export class InviteAuthService {
     user.tokens_valid_from = sessionCutoff();
 
     const saved = await this.userRepo.save(user);
+
+    // Leave from master data. The account is already saved, so a failure here
+    // must not fail activation; the daily job assigns it later.
+    try {
+      await assignLeaveBalances(
+        assignerRepos(this.userRepo.manager),
+        saved.id,
+        new Date().getFullYear(),
+      );
+    } catch (e) {
+      this.logger.error(`Leave assignment failed for ${saved.id}: ${String(e)}`);
+    }
 
     // Fire-and-forget activation email (don't let delivery failure break the flow)
     this.notifications

@@ -11,7 +11,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { formatDate, formatDateRange, getInitials } from '@/lib/utils';
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
-import type { LeaveBalance, LeaveRequest } from '@/lib/types';
+import type { LeaveRequest } from '@/lib/types';
+import { LeaveBalanceEditor, type AdminLeaveBalance } from './leave-balance-editor';
 
 interface EmployeeProfile {
   id: string;
@@ -28,7 +29,6 @@ interface EmployeeProfile {
   manager: { id: string; name: string } | null;
   qualification: { id: string; label: string } | null;
   gender: { id: string; label: string } | null;
-  leave_balances: LeaveBalance[];
   resignation_date: string | null;
   last_working_day: string | null;
   employment_status: string;
@@ -40,6 +40,8 @@ export default function EmployeeDetailPage() {
 
   const [employee, setEmployee] = useState<EmployeeProfile | null>(null);
   const [recentLeaves, setRecentLeaves] = useState<LeaveRequest[]>([]);
+  const [balances, setBalances] = useState<AdminLeaveBalance[]>([]);
+  const [editingBalances, setEditingBalances] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,12 +50,14 @@ export default function EmployeeDetailPage() {
       if (!opts?.silent) setLoading(true);
       setError('');
       try {
-        const [emp, leaves] = await Promise.all([
+        const [emp, leaves, bals] = await Promise.all([
           api.get<EmployeeProfile>(`/admin/users/${id}`),
           api.get<LeaveRequest[]>(`/admin/leave/requests?user_id=${id}&limit=10`),
+          api.get<AdminLeaveBalance[]>(`/admin/users/${id}/leave-balances`),
         ]);
         setEmployee(emp);
         setRecentLeaves(leaves);
+        setBalances(bals);
       } catch {
         if (!opts?.silent) setError('Failed to load employee details.');
       } finally {
@@ -89,8 +93,6 @@ export default function EmployeeDetailPage() {
       </Card>
     );
   }
-
-  const balances = employee.leave_balances ?? [];
 
   return (
     <div>
@@ -185,16 +187,33 @@ export default function EmployeeDetailPage() {
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-text-primary">Leave Balance</h2>
-          <Link href={`/admin/employees/${id}/apply`}>
-            <Button size="sm">Submit Leave on Behalf</Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            {balances.length > 0 && !editingBalances && (
+              <Button variant="secondary" size="sm" onClick={() => setEditingBalances(true)}>
+                Edit Leave Counts
+              </Button>
+            )}
+            <Link href={`/admin/employees/${id}/apply`}>
+              <Button size="sm">Submit Leave on Behalf</Button>
+            </Link>
+          </div>
         </div>
 
-        {balances.length === 0 ? (
+        {editingBalances ? (
+          <LeaveBalanceEditor
+            userId={id}
+            balances={balances}
+            onSaved={(saved) => {
+              setBalances(saved);
+              setEditingBalances(false);
+            }}
+            onCancel={() => setEditingBalances(false)}
+          />
+        ) : balances.length === 0 ? (
           <Card>
             <EmptyState
               title="No leave balances"
-              description="Leave balances will appear once the employee is confirmed."
+              description="Leave is assigned once the employee account is active."
             />
           </Card>
         ) : (
@@ -221,7 +240,7 @@ export default function EmployeeDetailPage() {
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
-                        width: `${Math.min(100, ((bal.used_days + bal.pending_days) / bal.total_days) * 100)}%`,
+                        width: `${bal.total_days ? Math.min(100, ((bal.used_days + bal.pending_days) / bal.total_days) * 100) : 0}%`,
                         backgroundColor: bal.leave_type.color,
                       }}
                     />

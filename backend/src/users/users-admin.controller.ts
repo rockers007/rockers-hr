@@ -27,12 +27,15 @@ import { InviteUserDto } from '../auth/auth.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { UserDeletionService } from './user-deletion.service';
 import { DeleteUserDto } from './dto/delete-user.dto';
+import { LeaveBalancesService } from './leave-balances.service';
+import { UpdateLeaveBalancesDto } from './dto/update-leave-balances.dto';
 
 @Controller('admin')
 @UseGuards(AdminJwtGuard, PermissionsGuard)
 export class UsersAdminController {
   constructor(
     private readonly usersService: UsersService,
+    private readonly leaveBalances: LeaveBalancesService,
     private readonly inviteAuth: InviteAuthService,
     private readonly userDeletion: UserDeletionService,
     @InjectRepository(PayrollRun)
@@ -195,6 +198,24 @@ export class UsersAdminController {
   @AdminPermissions('employees.view')
   async getUserById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.usersService.getProfile(id);
+    return { data };
+  }
+
+  @Get('users/:id/leave-balances')
+  @AdminPermissions('employees.view')
+  async getLeaveBalances(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.leaveBalances.list(id);
+    return { data };
+  }
+
+  @Patch('users/:id/leave-balances')
+  @AdminPermissions('employees.edit_profile')
+  @AuditLog({ action: 'update_leave_balances', entityType: 'user', method: 'PATCH' })
+  async updateLeaveBalances(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateLeaveBalancesDto,
+  ) {
+    const data = await this.leaveBalances.update(id, dto);
     return { data };
   }
 
