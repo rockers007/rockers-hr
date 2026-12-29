@@ -14,6 +14,12 @@ interface ImportResult {
   updated: number;
   duplicate_rows: number;
   dates: string[];
+  matched_by_name: {
+    emp_code: string;
+    name: string;
+    employee: string;
+    employee_code: string;
+  }[];
   skipped: { emp_code: string; name: string }[];
   errors: { row: number; message: string }[];
 }
@@ -49,7 +55,8 @@ export default function AttendanceImportPage() {
       <h1 className="text-2xl font-bold text-text-primary">Attendance Import</h1>
       <p className="mt-1 text-sm text-text-secondary">
         Upload the Daily Presentism Report (.xlsx). Rows are matched to
-        employees by Employee Code; unknown codes are skipped. Importing a date
+        employees by Employee Code, or by the code&apos;s ending number together
+        with the name; others are skipped. Importing a date
         again updates the existing records.
       </p>
 
@@ -87,7 +94,7 @@ export default function AttendanceImportPage() {
           <ul className="mt-3 text-sm text-text-primary">
             <li>{result.inserted} records added</li>
             <li>{result.updated} records updated</li>
-            <li>{result.skipped.length} unknown employee codes skipped</li>
+            <li>{result.skipped.length} unmatched employees skipped</li>
             {result.duplicate_rows > 0 && (
               <li>{result.duplicate_rows} repeated rows in the file (last one used)</li>
             )}
@@ -106,10 +113,25 @@ export default function AttendanceImportPage() {
             </div>
           )}
 
+          {result.matched_by_name.length > 0 && (
+            <div className="mt-4 text-sm">
+              <p className="font-medium text-text-primary">
+                Matched by number and name — please check
+              </p>
+              <ul className="mt-2 text-text-secondary">
+                {result.matched_by_name.map((m) => (
+                  <li key={m.emp_code}>
+                    {m.emp_code} {m.name} → {m.employee} ({m.employee_code})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {result.skipped.length > 0 && (
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer font-medium text-text-primary">
-                Skipped employee codes
+                Skipped employees
               </summary>
               <ul className="mt-2 text-text-secondary">
                 {result.skipped.map((s) => (
