@@ -14,6 +14,7 @@ import {
   normalizeEmpCode,
   parseAttendanceWorkbook,
 } from './attendance.parser';
+import { createMatcher } from './attendance.matcher';
 
 export interface UploadedSpreadsheet {
   originalname: string;
@@ -45,35 +46,44 @@ export class AttendanceService {
       throw err;
     });
 
-    // Employee code → user. A code shared by two employees matches neither.
-    const users = await this.userRepo.find({
-      select: { id: true, emp_number: true },
+    const employees = await this.userRepo.find({
+      select: { id: true, name: true, emp_number: true },
       where: { emp_number: Not(IsNull()), deleted_at: IsNull() },
     });
-    const byCode = new Map<string, string | null>();
-    for (const u of users) {
-      const code = normalizeEmpCode(u.emp_number!);
-      if (code) byCode.set(code, byCode.has(code) ? null : u.id);
-    }
+    const match = createMatcher(employees);
 
     const errors = [...parsed.errors];
     const skipped = new Map<string, { emp_code: string; name: string }>();
     const matched = new Map<string, ParsedRow & { userId: string }>();
+    // Matches that were not the exact code, listed so the admin can check them.
+    const matchedByName = new Map<
+      string,
+      { emp_code: string; name: string; employee: string; employee_code: string }
+    >();
     let duplicateRows = 0;
 
     for (const row of parsed.rows) {
       const code = normalizeEmpCode(row.empCode);
-      const userId = byCode.get(code);
-      if (userId === null) {
+      const result = match(row.empCode, row.name);
+      if (result.status === 'ambiguous') {
         errors.push({
           row: row.rowNumber,
-          message: `${row.empCode}: more than one employee has this code`,
+          message: `${row.empCode} ${row.name}: matches more than one employee`,
         });
         continue;
       }
-      if (!userId) {
+      if (result.status === 'none') {
         skipped.set(code, { emp_code: row.empCode, name: row.name });
         continue;
+      }
+      const userId = result.employee.id;
+      if (result.by === 'number_and_name') {
+        matchedByName.set(code, {
+          emp_code: row.empCode,
+          name: row.name,
+          employee: result.employee.name,
+          employee_code: result.employee.emp_number!,
+        });
       }
       // The same employee and date twice in one file: the last row wins.
       const key = `${userId}|${row.date}`;
@@ -124,6 +134,7 @@ export class AttendanceService {
       updated,
       duplicate_rows: duplicateRows,
       dates: [...new Set([...matched.values()].map((r) => r.date))].sort(),
+      matched_by_name: [...matchedByName.values()],
       skipped: [...skipped.values()],
       errors,
     };
