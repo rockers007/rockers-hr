@@ -28,7 +28,7 @@ export class LeaveBalancesService {
     }
 
     const rows = await this.userRepo.manager.getRepository(LeaveBalance).find({
-      where: { user_id: userId, year },
+      where: { user_id: userId, year, leaveType: { is_active: true } },
       relations: ['leaveType'],
       order: { leaveType: { sort_order: 'ASC' } },
     });
