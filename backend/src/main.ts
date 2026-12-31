@@ -1,3 +1,5 @@
+// Must stay first: sets the process time zone to India.
+import './common/timezone';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

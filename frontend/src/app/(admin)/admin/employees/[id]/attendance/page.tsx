@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
-import { formatDate } from '@/lib/utils';
+import { formatDate, todayIst } from '@/lib/utils';
 import {
   PERIODS,
   formatMinutes,
@@ -45,8 +45,8 @@ const inputClass = 'rounded-lg border border-border px-3 py-2 text-sm bg-white';
 export default function EmployeeAttendancePage() {
   const { id } = useParams<{ id: string }>();
   const [period, setPeriod] = useState<Period>('monthly');
-  const [anchor, setAnchor] = useState(() => toIso(new Date()));
-  const [custom, setCustom] = useState(() => periodRange('monthly', toIso(new Date())));
+  const [anchor, setAnchor] = useState(() => todayIst());
+  const [custom, setCustom] = useState(() => periodRange('monthly', todayIst()));
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

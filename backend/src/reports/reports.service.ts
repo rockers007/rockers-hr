@@ -57,7 +57,7 @@ export class ReportsService {
       .leftJoin('la.leaveRequest', 'lr')
       .leftJoin('lr.user', 'u')
       .where(
-        `EXTRACT(MONTH FROM la.created_at) = :month AND EXTRACT(YEAR FROM la.created_at) = :year`,
+        `EXTRACT(MONTH FROM la.created_at AT TIME ZONE 'Asia/Kolkata') = :month AND EXTRACT(YEAR FROM la.created_at AT TIME ZONE 'Asia/Kolkata') = :year`,
         { month, year },
       )
       .andWhere('la.level = 1')
@@ -152,7 +152,7 @@ export class ReportsService {
       .createQueryBuilder('la')
       .leftJoin('la.leaveRequest', 'lr')
       .leftJoin('lr.user', 'u')
-      .where(`EXTRACT(YEAR FROM la.created_at) = :year`, { year })
+      .where(`EXTRACT(YEAR FROM la.created_at AT TIME ZONE 'Asia/Kolkata') = :year`, { year })
       .andWhere('la.level = 1')
       .andWhere(departmentId ? 'u.department_id = :departmentId' : '1=1', { departmentId })
       .getMany();

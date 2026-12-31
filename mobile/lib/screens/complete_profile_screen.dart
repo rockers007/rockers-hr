@@ -5,6 +5,7 @@ import '../config/theme.dart';
 import '../controllers/complete_profile_controller.dart';
 import '../services/auth_service.dart';
 import '../services/master_data_service.dart';
+import '../config/ist.dart';
 
 class CompleteProfileScreen extends StatelessWidget {
   const CompleteProfileScreen({super.key});

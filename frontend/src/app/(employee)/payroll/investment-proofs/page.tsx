@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageLoader } from '@/components/ui/spinner';
 import { formatINR } from '@/lib/payroll-types';
-import { formatDate } from '@/lib/utils';
+import { formatDate, nowIst } from '@/lib/utils';
 
 interface InvestmentProof {
   id: string;
@@ -22,7 +22,7 @@ interface InvestmentProof {
 }
 
 function currentFy(): string {
-  const d = new Date();
+  const d = nowIst();
   // FY starts April 1
   const y = d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1;
   return `${y}-${y + 1}`;

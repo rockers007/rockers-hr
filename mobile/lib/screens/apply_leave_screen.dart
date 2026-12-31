@@ -9,6 +9,7 @@ import '../repositories/apply_leave_repository.dart';
 import '../services/auth_service.dart';
 import '../services/master_data_service.dart';
 import '../widgets/leave_balance_card.dart' show hexToColor;
+import '../config/ist.dart';
 
 class ApplyLeaveScreen extends StatelessWidget {
   const ApplyLeaveScreen({super.key, this.showBackButton = false});

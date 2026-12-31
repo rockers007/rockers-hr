@@ -17,6 +17,7 @@ import * as zlib from 'zlib';
 import { buildS3Client } from '../common/s3-client.factory';
 import type { Readable } from 'stream';
 import type { Response } from 'express';
+import { IST } from '../common/timezone';
 
 const execAsync = promisify(exec);
 
@@ -49,7 +50,7 @@ export class BackupService {
    * Daily backup at 2:00 AM (server time).
    * Runs pg_dump, compresses with gzip, uploads to S3, then cleans up old backups.
    */
-  @Cron('0 2 * * *')
+  @Cron('0 2 * * *', { timeZone: IST })
   async handleDailyBackup(): Promise<void> {
     this.logger.log('Starting scheduled daily database backup...');
     try {

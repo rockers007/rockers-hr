@@ -8,6 +8,7 @@ import { Card, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { EmptyState } from '@/components/ui/empty-state';
+import { AttendanceCard } from '@/components/attendance/attendance-card';
 import { PageLoader } from '@/components/ui/spinner';
 import { formatDate, formatDateRange, getInitials } from '@/lib/utils';
 import type { LeaveBalance, LeaveRequest, LeaveStatus, LeaveType } from '@/lib/types';
@@ -92,6 +93,9 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Attendance (own records only) */}
+      <AttendanceCard />
 
       {/* Leave Balance Cards */}
       <section>

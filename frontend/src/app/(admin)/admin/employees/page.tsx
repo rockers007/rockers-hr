@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { useMasterData } from '@/lib/master-data';
 import { DeleteEmployeeDialog } from './delete-employee-dialog';
-import { getInitials, formatDate, formatDateTime } from '@/lib/utils';
+import { getInitials, formatDate, formatDateTime, todayIst } from '@/lib/utils';
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import type { MasterRecord } from '@/lib/types';
 
@@ -44,7 +44,7 @@ export default function EmployeesPage() {
     email: '',
     emp_number: '',
     department_id: '',
-    join_date: new Date().toISOString().slice(0, 10),
+    join_date: todayIst(),
   });
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState('');
@@ -480,7 +480,7 @@ export default function EmployeesPage() {
                     email: '',
                     emp_number: '',
                     department_id: '',
-                    join_date: new Date().toISOString().slice(0, 10),
+                    join_date: todayIst(),
                   });
                   setToast(
                     `Invite sent to ${inviteForm.email}. Employee will appear in the list as Inactive until they activate.`,

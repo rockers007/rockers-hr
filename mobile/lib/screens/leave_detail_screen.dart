@@ -8,6 +8,7 @@ import '../models/leave_models.dart';
 import '../repositories/leave_detail_repository.dart';
 import '../widgets/leave_balance_card.dart' show hexToColor;
 import '../widgets/status_badge.dart';
+import '../config/ist.dart';
 
 class LeaveDetailScreen extends StatelessWidget {
   const LeaveDetailScreen({super.key, required this.requestId});

@@ -1,4 +1,5 @@
 import 'api_service.dart';
+import '../config/ist.dart';
 
 class OvertimeRequest {
   final String id;
@@ -92,7 +93,7 @@ class OvertimeService {
   }
 
   Future<OvertimeSummary> getMySummary({int? year}) async {
-    final y = year ?? DateTime.now().year;
+    final y = year ?? nowIst().year;
     final data = await _api.get('/overtime/my/summary?year=$y');
     return OvertimeSummary.fromJson(data);
   }

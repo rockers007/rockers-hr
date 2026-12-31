@@ -14,6 +14,7 @@ import { buildS3Client } from '../common/s3-client.factory';
 import { UserFamilyMember } from './entities/user-family-member.entity';
 import { UserDocument } from './entities/user-document.entity';
 import { MasterDocumentType } from '../master/entities/master-document-type.entity';
+import { istDate } from '../common/timezone';
 
 export interface FamilyMemberDto {
   name: string;
@@ -249,12 +250,10 @@ export class ProfileExtrasService {
       const chosen = new Date(
         dto.dob.length === 10 ? dto.dob + 'T00:00:00Z' : dto.dob,
       );
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
       if (Number.isNaN(chosen.getTime())) {
         throw new BadRequestException('Family member DOB is not a valid date.');
       }
-      if (chosen.getTime() >= today.getTime()) {
+      if (chosen.getTime() >= Date.parse(istDate())) {
         throw new BadRequestException('Family member DOB must be in the past.');
       }
     }

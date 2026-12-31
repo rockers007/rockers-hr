@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
-import { formatDate } from '@/lib/utils';
+import { formatDate, nowIst, todayIst } from '@/lib/utils';
 import type { LeaveType, MasterRecord, LeaveBalance } from '@/lib/types';
 
 interface CalcResult {
@@ -39,7 +39,7 @@ export default function ApplyLeavePage() {
     if (user?.last_working_day) {
       const lwd = new Date(user.last_working_day);
       lwd.setHours(0, 0, 0, 0);
-      const today = new Date();
+      const today = nowIst();
       today.setHours(0, 0, 0, 0);
       return today > lwd;
     }
@@ -154,7 +154,7 @@ export default function ApplyLeavePage() {
     );
   }
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = todayIst();
   const selectedType = eligibleTypes.find((t) => t.id === leaveTypeId);
   const selectedDuration = master.leave_durations.find((d) => d.id === durationTypeId);
   const typeBalance = balances.find((b) => b.leave_type.id === leaveTypeId);

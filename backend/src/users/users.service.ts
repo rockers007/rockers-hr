@@ -12,6 +12,7 @@ import { LeaveBalance } from '../leave/entities/leave-balance.entity';
 import {
   assignerRepos,
   assignLeaveBalances,
+  isInProbation,
 } from '../leave/leave-balance.assigner';
 import { MasterLeaveType } from '../master/entities/master-leave-type.entity';
 import { MasterSlaConfig } from '../master/entities/master-sla-config.entity';
@@ -20,6 +21,7 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ActivateUserDto } from './dto/activate-user.dto';
 import { AdminCreateUserDto } from './dto/admin-create-user.dto';
 import { QueryUsersDto } from './dto/query-users.dto';
+import { istDate } from '../common/timezone';
 
 @Injectable()
 export class UsersService {
@@ -118,13 +120,7 @@ export class UsersService {
     });
     const probationMonths = probationConfig ? parseInt(probationConfig.config_value, 10) : 3;
 
-    let isInProbation = false;
-    if (user.join_date) {
-      const joinDate = new Date(user.join_date);
-      const probationEnd = new Date(joinDate);
-      probationEnd.setMonth(probationEnd.getMonth() + probationMonths);
-      isInProbation = new Date() < probationEnd;
-    }
+    const onProbation = isInProbation(user, probationMonths);
 
     return {
       id: user.id,
@@ -149,7 +145,7 @@ export class UsersService {
         : null,
       join_date: user.join_date,
       confirmation_date: user.confirmation_date,
-      is_in_probation: isInProbation,
+      is_in_probation: onProbation,
       is_manager: user.is_manager,
       is_active: user.is_active,
       extra_info: user.extra_info,
@@ -281,9 +277,7 @@ export class UsersService {
     if (Number.isNaN(chosen.getTime())) {
       throw new BadRequestException(`${label} is not a valid date.`);
     }
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    if (chosen.getTime() >= today.getTime()) {
+    if (chosen.getTime() >= Date.parse(istDate())) {
       throw new BadRequestException(`${label} must be in the past.`);
     }
   }

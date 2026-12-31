@@ -11,26 +11,14 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { IsDateString, Matches } from 'class-validator';
 import { AuditLog } from '../audit/audit.decorator';
 import { AdminPermissions } from '../auth/decorators/admin-permissions.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AdminJwtGuard } from '../auth/guards/admin-jwt.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { AttendanceService } from './attendance.service';
+import { AttendanceRangeDto } from './dto/attendance-range.dto';
 import type { UploadedSpreadsheet } from './attendance.service';
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-class AttendanceRangeDto {
-  @Matches(ISO_DATE, { message: 'from must be a yyyy-MM-dd date' })
-  @IsDateString({ strict: true })
-  from: string;
-
-  @Matches(ISO_DATE, { message: 'to must be a yyyy-MM-dd date' })
-  @IsDateString({ strict: true })
-  to: string;
-}
 
 // Hard ceiling to protect memory; the configurable limit is in master_file_types.
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;

@@ -6,6 +6,7 @@ import '../controllers/edit_profile_controller.dart';
 import '../repositories/edit_profile_repository.dart';
 import '../services/auth_service.dart';
 import '../services/master_data_service.dart';
+import '../config/ist.dart';
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});

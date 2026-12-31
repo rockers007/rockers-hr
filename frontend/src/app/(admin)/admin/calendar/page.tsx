@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageLoader } from '@/components/ui/spinner';
+import { nowIst, todayIst } from '@/lib/utils';
 
 /* ─── Types ─── */
 interface CalendarEvent {
@@ -50,7 +51,7 @@ function formatShortDate(dateStr: string) {
 export default function AdminCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentDate, setCurrentDate] = useState(() => new Date());
+  const [currentDate, setCurrentDate] = useState(() => nowIst());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const year = currentDate.getFullYear();
@@ -103,14 +104,14 @@ export default function AdminCalendarPage() {
     setSelectedDate(null);
   };
   const goToToday = () => {
-    setCurrentDate(new Date());
+    setCurrentDate(nowIst());
     setSelectedDate(null);
   };
 
   /* Calendar grid */
   const daysInMonth = getDaysInMonth(year, month);
   const firstDow = getFirstDayOfWeek(year, month);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = todayIst();
 
   const cells: { date: string; day: number; isCurrentMonth: boolean }[] = [];
   // Prev month fill

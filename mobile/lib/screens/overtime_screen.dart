@@ -7,6 +7,7 @@ import '../controllers/overtime_controller.dart';
 import '../repositories/overtime_repository.dart';
 import '../services/logging_service.dart';
 import '../services/overtime_service.dart';
+import '../config/ist.dart';
 
 class OvertimeScreen extends StatelessWidget {
   const OvertimeScreen({super.key});
