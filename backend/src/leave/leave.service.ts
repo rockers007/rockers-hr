@@ -789,7 +789,8 @@ export class LeaveService {
     await this.ensureBalances(userId, targetYear);
 
     const balances = await this.balanceRepo.find({
-      where: { user_id: userId, year: targetYear },
+      // A type made inactive after it was assigned keeps its row, but is hidden.
+      where: { user_id: userId, year: targetYear, leaveType: { is_active: true } },
       relations: ['leaveType'],
     });
 

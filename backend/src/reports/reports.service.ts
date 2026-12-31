@@ -214,7 +214,8 @@ export class ReportsService {
       .leftJoin('u.department', 'd')
       .addSelect(['d.id', 'd.label'])
       .where('lb.year = :year', { year })
-      .andWhere('u.is_active = true');
+      .andWhere('u.is_active = true')
+      .andWhere('lt.is_active = true');
 
     if (departmentId) {
       qb.andWhere('u.department_id = :departmentId', { departmentId });
