@@ -14,6 +14,7 @@ import {
   assignerRepos,
 } from '../leave/leave-balance.assigner';
 import { NotificationsService } from './notifications.service';
+import { IST, istDate } from '../common/timezone';
 
 @Injectable()
 export class SlaService {
@@ -37,7 +38,7 @@ export class SlaService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  @Cron('* * * * *')
+  @Cron('* * * * *', { timeZone: IST })
   async enforceSlaWindows(): Promise<void> {
     try {
       await this.processReminders();
@@ -178,7 +179,7 @@ export class SlaService {
    * Daily: gives employees whose probation has ended the rest of their leave,
    * picks up new leave types, and creates the new year's balances on 1 January.
    */
-  @Cron('5 0 * * *')
+  @Cron('5 0 * * *', { timeZone: IST })
   async assignLeaveDaily(): Promise<void> {
     try {
       const { created } = await assignAllLeaveBalances(
@@ -193,7 +194,7 @@ export class SlaService {
     }
   }
 
-  @Cron('0 9 20 12 *')
+  @Cron('0 9 20 12 *', { timeZone: IST })
   async sendBalanceExpiryReminders(): Promise<void> {
     try {
       const currentYear = new Date().getFullYear();
@@ -280,7 +281,7 @@ export class SlaService {
     while (remaining > 0) {
       const dow = cursor.getDay();
       const isWeekend = dow === 0 || dow === 6;
-      const dateStr = cursor.toISOString().split('T')[0];
+      const dateStr = istDate(cursor);
       const isHoliday = holidays.has(dateStr);
 
       if (!isWeekend && !isHoliday) {

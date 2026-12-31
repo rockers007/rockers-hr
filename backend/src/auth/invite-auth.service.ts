@@ -25,6 +25,7 @@ import { MasterRoleType } from '../master/entities/master-role-type.entity';
 import { NotificationsService } from '../notifications/notifications.service';
 import { JwtPayload } from './auth.dto';
 import { primaryFrontendUrl } from '../common/frontend-url';
+import { istDate } from '../common/timezone';
 
 const BCRYPT_COST = 10;
 const INVITE_TTL_DAYS = 7;
@@ -644,11 +645,9 @@ export class InviteAuthService {
     // DOB must be strictly in the past
     if (dto.dob) {
       const chosen = new Date(dto.dob + 'T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
       if (
         Number.isNaN(chosen.getTime()) ||
-        chosen.getTime() >= today.getTime()
+        chosen.getTime() >= Date.parse(istDate())
       ) {
         throw new UnprocessableEntityException({
           code: 'DOB_MUST_BE_PAST',

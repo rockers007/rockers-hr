@@ -5,6 +5,7 @@ import '../config/theme.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/master_data_service.dart';
+import '../config/ist.dart';
 
 /// Lightweight Flutter equivalent of the PersonalSection in the web
 /// /profile page. Lets the employee edit the fields the backend
@@ -110,7 +111,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickDob() async {
-    final now = DateTime.now();
+    final now = nowIst();
     final picked = await showDatePicker(
       context: context,
       initialDate: _dob ?? DateTime(now.year - 25),

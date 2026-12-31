@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../services/leave_service.dart';
 import '../widgets/leave_balance_card.dart' show hexToColor;
 import '../widgets/status_badge.dart';
+import '../config/ist.dart';
 
 class LeaveDetailScreen extends StatefulWidget {
   final String requestId;
@@ -134,7 +135,7 @@ class _LeaveDetailScreenState extends State<LeaveDetailScreen> {
     if (dateStr == null) return '';
     final dt = DateTime.tryParse(dateStr);
     if (dt == null) return dateStr;
-    return DateFormat('dd MMM yyyy, HH:mm').format(dt);
+    return DateFormat('dd MMM yyyy, HH:mm').format(toIst(dt));
   }
 
   String _formatDays(double days) {

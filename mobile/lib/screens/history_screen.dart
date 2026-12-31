@@ -7,6 +7,7 @@ import '../services/leave_service.dart';
 import '../widgets/leave_request_card.dart';
 import '../widgets/empty_state.dart';
 import 'leave_detail_screen.dart';
+import '../config/ist.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -20,7 +21,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   List<LeaveRequest> _requests = [];
 
   String _selectedFilter = 'ALL';
-  int _selectedYear = DateTime.now().year;
+  int _selectedYear = nowIst().year;
 
   static const _filters = [
     ('ALL', 'All'),
@@ -81,7 +82,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentYear = DateTime.now().year;
+    final currentYear = nowIst().year;
     final years = List.generate(5, (i) => currentYear - i);
 
     return Scaffold(

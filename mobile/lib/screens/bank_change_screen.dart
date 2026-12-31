@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../config/theme.dart';
 import '../models/payroll_models.dart';
 import '../services/payroll_service.dart';
+import '../config/ist.dart';
 
 class BankChangeScreen extends StatefulWidget {
   const BankChangeScreen({super.key});
@@ -379,7 +380,7 @@ class _BankChangeScreenState extends State<BankChangeScreen> {
     }
     String dateLabel = '—';
     try {
-      dateLabel = DateFormat('dd MMM yyyy').format(DateTime.parse(h.submittedAt));
+      dateLabel = DateFormat('dd MMM yyyy').format(toIst(DateTime.parse(h.submittedAt)));
     } catch (_) {}
 
     return Padding(

@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
-import { formatDateRange } from '@/lib/utils';
+import { formatDateRange, nowIst } from '@/lib/utils';
 import type { LeaveRequest, LeaveStatus } from '@/lib/types';
 
 const STATUS_FILTERS: { label: string; value: string }[] = [
@@ -23,7 +23,7 @@ export default function MyLeavesPage() {
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('');
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState(nowIst().getFullYear());
 
   useEffect(() => {
     setLoading(true);
@@ -67,7 +67,7 @@ export default function MyLeavesPage() {
           className="rounded-lg border border-border px-3 py-1.5 text-sm bg-white"
         >
           {[0, 1, 2].map((offset) => {
-            const y = new Date().getFullYear() - offset;
+            const y = nowIst().getFullYear() - offset;
             return <option key={y} value={y}>{y}</option>;
           })}
         </select>

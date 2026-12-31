@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../config/theme.dart';
 import '../services/overtime_service.dart';
+import '../config/ist.dart';
 
 class OvertimeScreen extends StatefulWidget {
   const OvertimeScreen({super.key});
@@ -67,9 +68,9 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
   Future<void> _pickDate() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 30)),
-      lastDate: DateTime.now().add(const Duration(days: 7)),
+      initialDate: nowIst(),
+      firstDate: nowIst().subtract(const Duration(days: 30)),
+      lastDate: nowIst().add(const Duration(days: 7)),
     );
     if (date != null) {
       setState(() {

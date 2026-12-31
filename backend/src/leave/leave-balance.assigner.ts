@@ -3,6 +3,7 @@ import { LeaveBalance } from './entities/leave-balance.entity';
 import { MasterLeaveType } from '../master/entities/master-leave-type.entity';
 import { MasterSlaConfig } from '../master/entities/master-sla-config.entity';
 import { User } from '../users/entities/user.entity';
+import { istDate } from '../common/timezone';
 
 export interface AssignerRepos {
   users: Repository<User>;
@@ -34,7 +35,7 @@ export function probationEnd(user: Dates, months: number): string | null {
 
 export function isInProbation(user: Dates, months: number, today = new Date()): boolean {
   const end = probationEnd(user, months);
-  return end !== null && today.toISOString().split('T')[0] < end;
+  return end !== null && istDate(today) < end;
 }
 
 export async function probationMonths(

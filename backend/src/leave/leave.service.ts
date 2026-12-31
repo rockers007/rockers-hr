@@ -34,6 +34,7 @@ import {
   AdminQueryLeaveRequestsDto,
 } from './dto';
 import { PaginatedResult } from '../common/dto/pagination.dto';
+import { istDate } from '../common/timezone';
 
 export interface CalculateResult {
   working_days: number;
@@ -687,7 +688,7 @@ export class LeaveService {
     const request = await qb.getOne();
     if (!request) throw new NotFoundException('Leave request not found');
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = istDate();
     const canCancel =
       request.start_date > today &&
       !['CANCELLED', 'DECLINED'].includes(request.status);
@@ -722,7 +723,7 @@ export class LeaveService {
         });
       }
 
-      const today = new Date().toISOString().split('T')[0];
+      const today = istDate();
       if (request.start_date <= today) {
         throw new UnprocessableEntityException({
           code: 'LEAVE_ALREADY_STARTED',

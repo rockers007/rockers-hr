@@ -5,12 +5,13 @@ import { api, ApiError } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MONTHS, formatINR } from '@/lib/payroll-types';
+import { nowIst } from '@/lib/utils';
 
 type Tab = 'salary-register' | 'department-cost' | 'payroll-summary' | 'compliance';
 
 export default function PayrollReportsPage() {
   const [tab, setTab] = useState<Tab>('salary-register');
-  const now = new Date();
+  const now = nowIst();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [period, setPeriod] = useState<'monthly' | 'quarterly' | 'yearly'>('monthly');

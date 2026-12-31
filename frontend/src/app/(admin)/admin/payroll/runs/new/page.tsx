@@ -7,10 +7,11 @@ import { api, ApiError } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PayrollRun, MONTHS } from '@/lib/payroll-types';
+import { nowIst } from '@/lib/utils';
 
 export default function NewRunPage() {
   const router = useRouter();
-  const now = new Date();
+  const now = nowIst();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [submitting, setSubmitting] = useState(false);

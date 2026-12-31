@@ -12,6 +12,7 @@ import '../widgets/leave_request_card.dart';
 import '../widgets/empty_state.dart';
 import 'notifications_screen.dart';
 import 'leave_detail_screen.dart';
+import '../config/ist.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -119,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    DateFormat('EEEE, MMM d').format(DateTime.now()),
+                                    DateFormat('EEEE, MMM d').format(nowIst()),
                                     style: const TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 14,

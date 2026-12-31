@@ -16,9 +16,9 @@ import {
   addMonths,
   subMonths,
   isSameMonth,
-  isToday,
   parseISO,
 } from 'date-fns';
+import { nowIst, todayIst } from '@/lib/utils';
 
 const VISIBLE_STATUSES: LeaveStatus[] = ['APPROVED', 'PENDING_L1', 'PENDING_L2'];
 const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -32,7 +32,7 @@ function getLeavesForDay(day: Date, leaves: LeaveRequest[]): LeaveRequest[] {
 }
 
 export default function CalendarPage() {
-  const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
+  const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(nowIst()));
   const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -178,7 +178,7 @@ export default function CalendarPage() {
             }
 
             const inMonth = isSameMonth(day, currentMonth);
-            const today = isToday(day);
+            const today = format(day, 'yyyy-MM-dd') === todayIst();
             const dayLeaves = getLeavesForDay(day, leaves);
 
             return (

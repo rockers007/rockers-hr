@@ -14,7 +14,7 @@ import {
   formatINR,
   stateLabel,
 } from '@/lib/payroll-types';
-import { formatDateTime } from '@/lib/utils';
+import { formatDateTime, todayIst } from '@/lib/utils';
 
 interface ItemsResp {
   items: PayrollItem[];
@@ -110,7 +110,7 @@ export default function RunDetailPage() {
   };
 
   const releaseRun = async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIst();
     const date = window.prompt('Release date (YYYY-MM-DD):', today);
     if (!date) return;
     setBusy('release');

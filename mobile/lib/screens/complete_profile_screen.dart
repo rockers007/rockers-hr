@@ -5,6 +5,7 @@ import '../config/theme.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/master_data_service.dart';
+import '../config/ist.dart';
 
 /// Fresh-invite activation. Mirrors the web /complete-profile page
 /// (frontend/src/app/complete-profile/page.tsx) — same fields, same
@@ -61,7 +62,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   }
 
   Future<void> _pickDob() async {
-    final now = DateTime.now();
+    final now = nowIst();
     final picked = await showDatePicker(
       context: context,
       initialDate: _dob ?? DateTime(now.year - 25),

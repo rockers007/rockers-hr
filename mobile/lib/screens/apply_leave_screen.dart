@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/leave_service.dart';
 import '../services/master_data_service.dart';
 import '../widgets/leave_balance_card.dart' show hexToColor;
+import '../config/ist.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
   final bool showBackButton;
@@ -119,7 +120,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   }
 
   Future<void> _pickDate({required bool isStart}) async {
-    final now = DateTime.now();
+    final now = nowIst();
     final initial = isStart
         ? (_startDate ?? now.add(const Duration(days: 1)))
         : (_endDate ?? _startDate ?? now.add(const Duration(days: 1)));
@@ -280,7 +281,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     if (user.lastWorkingDay != null) {
       final lwd = DateTime.tryParse(user.lastWorkingDay!);
       if (lwd != null) {
-        final today = DateTime.now();
+        final today = nowIst();
         final todayDate = DateTime(today.year, today.month, today.day);
         final lwdDate = DateTime(lwd.year, lwd.month, lwd.day);
         return todayDate.isAfter(lwdDate);

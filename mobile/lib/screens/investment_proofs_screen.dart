@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../config/theme.dart';
 import '../models/payroll_models.dart';
 import '../services/payroll_service.dart';
+import '../config/ist.dart';
 
 /// Investment proofs — list + delete. Uploading files requires a file picker
 /// which is out of scope for the Flutter parity pass (the web portal remains
@@ -40,7 +41,7 @@ class _InvestmentProofsScreenState extends State<InvestmentProofsScreen> {
   }
 
   String _currentFy() {
-    final now = DateTime.now();
+    final now = nowIst();
     final y = now.month >= 4 ? now.year : now.year - 1;
     return '$y-${y + 1}';
   }
@@ -187,7 +188,7 @@ class _InvestmentProofsScreenState extends State<InvestmentProofsScreen> {
     String uploaded = '—';
     try {
       uploaded =
-          DateFormat('dd MMM yyyy').format(DateTime.parse(p.uploadedAt));
+          DateFormat('dd MMM yyyy').format(toIst(DateTime.parse(p.uploadedAt)));
     } catch (_) {}
     return Container(
       padding: const EdgeInsets.all(12),
